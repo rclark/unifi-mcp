@@ -24,8 +24,8 @@ func newConfigShowCmd(o *options) *cobra.Command {
 	}
 }
 
-// showSettings prints every setting with its source (file, env override or
-// default) and where the API key would come from, without revealing it.
+// showSettings prints every setting with its source. It also prints where the
+// API key comes from without printing the key.
 func showSettings(cmd *cobra.Command, o *options) error {
 	f, err := readSettings(o.configPath)
 	if err != nil {

@@ -108,7 +108,7 @@ func TestTLSFingerprintPinning(t *testing.T) {
 	defer srv.Close()
 	sum := sha256.Sum256(srv.Certificate().Raw)
 	good := strings.ToUpper(hex.EncodeToString(sum[:]))
-	// Colon-separated form, as printed by openssl.
+	// The colon-separated form that openssl prints.
 	var colon []string
 	for i := 0; i < len(good); i += 2 {
 		colon = append(colon, good[i:i+2])

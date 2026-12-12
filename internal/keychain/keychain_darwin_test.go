@@ -9,8 +9,8 @@ import (
 	"testing"
 )
 
-// TestRoundTrip writes a temporary item to the login keychain, so it only
-// runs when UNIFI_MCP_KEYCHAIN_TEST=1. It deletes the item when done.
+// TestRoundTrip writes a temporary item to the login keychain. It runs only
+// when UNIFI_MCP_KEYCHAIN_TEST=1. It deletes the item when done.
 func TestRoundTrip(t *testing.T) {
 	if os.Getenv("UNIFI_MCP_KEYCHAIN_TEST") != "1" {
 		t.Skip("set UNIFI_MCP_KEYCHAIN_TEST=1 to run (creates and deletes a temporary login keychain item)")
@@ -28,7 +28,7 @@ func TestRoundTrip(t *testing.T) {
 	if got, err := Get(service, account); err != nil || got != "first-secret" {
 		t.Fatalf("Get = %q, %v", got, err)
 	}
-	// Set again replaces the item rather than failing with a duplicate.
+	// A second Set replaces the item.
 	if err := Set(service, account, "unifi-mcp test item", "second-secret"); err != nil {
 		t.Fatalf("Set (replace): %v", err)
 	}

@@ -28,7 +28,8 @@ func newConfigSetCmd(o *options) *cobra.Command {
 	}
 }
 
-// changeSetting updates one setting in the file; an empty value clears it.
+// changeSetting updates one setting in the file. An empty value clears the
+// setting.
 func changeSetting(cmd *cobra.Command, o *options, name, value string) error {
 	f, err := readSettings(o.configPath)
 	if err != nil {

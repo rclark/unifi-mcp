@@ -1,6 +1,5 @@
-// Package unifi is a small HTTP client for the UniFi Network Integration API,
-// authenticated with an API key. It returns raw JSON so callers can pass
-// responses through unchanged.
+// Package unifi is an HTTP and WebSocket client for the UniFi Integration APIs.
+// It authenticates with an API key. It returns raw JSON.
 package unifi
 
 import (
@@ -27,20 +26,21 @@ const (
 
 // Options configures a Client.
 type Options struct {
-	// BaseURL is the API root, e.g. "https://192.168.1.1/proxy/network/integration".
-	// Request paths are appended to it.
+	// BaseURL is the API root, such as
+	// "https://192.168.1.1/proxy/network/integration". The client appends
+	// request paths to it.
 	BaseURL string
 	// APIKey is sent in the X-API-Key header.
 	APIKey string
-	// TLSFingerprint pins the server's leaf certificate by SHA-256 (hex, colons
-	// optional). Useful for consoles with self-signed certificates: chain and
-	// hostname checks are replaced by the pin.
+	// TLSFingerprint pins the server's leaf certificate by its SHA-256 hex
+	// digest. Colons are optional. The pin replaces the chain and hostname
+	// checks.
 	TLSFingerprint string
 	// InsecureSkipVerify disables TLS verification entirely. Prefer TLSFingerprint.
 	InsecureSkipVerify bool
-	// Timeout per request. Defaults to 30s.
+	// Timeout limits each request. It defaults to 30s.
 	Timeout time.Duration
-	// UserAgent sent with each request.
+	// The client sends UserAgent with each request.
 	UserAgent string
 }
 
@@ -94,8 +94,8 @@ func New(opts Options) (*Client, error) {
 		if err != nil {
 			return nil, err
 		}
-		// Chain/hostname verification is replaced by the pin below, which
-		// still runs when InsecureSkipVerify is set.
+		// The pin below replaces chain and hostname verification. The pin runs
+		// even when InsecureSkipVerify is set.
 		tlsCfg.InsecureSkipVerify = true
 		tlsCfg.VerifyPeerCertificate = func(rawCerts [][]byte, _ [][]*x509.Certificate) error {
 			if len(rawCerts) == 0 {
@@ -130,9 +130,7 @@ func New(opts Options) (*Client, error) {
 		http: &http.Client{
 			Timeout:   timeout,
 			Transport: transport,
-			// Never follow redirects: Go would forward X-API-Key to the new
-			// location, and a redirect from these APIs usually means a wrong
-			// base path (e.g. a login page) anyway.
+			// The client never follows redirects.
 			CheckRedirect: func(*http.Request, []*http.Request) error {
 				return http.ErrUseLastResponse
 			},
@@ -140,7 +138,7 @@ func New(opts Options) (*Client, error) {
 	}, nil
 }
 
-// Seg escapes a single path segment (an ID, a name) for use with Do.
+// Seg escapes one path segment for use with Do.
 func Seg(s string) string { return url.PathEscape(s) }
 
 // Response is a successful API response.
@@ -149,9 +147,9 @@ type Response struct {
 	ContentType string
 }
 
-// Do sends a request to base+path. path must start with "/" and have any
-// dynamic segments escaped with Seg. body, if non-nil, is sent as JSON.
-// It returns the raw response body; an empty 2xx body yields nil.
+// Do sends a request to base+path with body as JSON. It returns the raw
+// response body, or nil for an empty body. Callers escape dynamic path segments
+// with Seg.
 func (c *Client) Do(ctx context.Context, method, path string, query url.Values, body any) (json.RawMessage, error) {
 	resp, err := c.send(ctx, method, path, query, body, "application/json")
 	if err != nil {
@@ -234,8 +232,8 @@ func truncate(s string, n int) string {
 	return s[:n] + "…"
 }
 
-// ParseFingerprint decodes a SHA-256 certificate fingerprint in hex, with or
-// without colons, as printed by openssl.
+// ParseFingerprint decodes a hex SHA-256 certificate fingerprint. Colons
+// between bytes are optional.
 func ParseFingerprint(s string) ([]byte, error) {
 	clean := strings.ToLower(strings.NewReplacer(":", "", " ", "").Replace(s))
 	b, err := hex.DecodeString(clean)
@@ -246,7 +244,7 @@ func ParseFingerprint(s string) ([]byte, error) {
 }
 
 // Fingerprint formats the SHA-256 of a DER certificate as colon-separated
-// uppercase hex, the form ParseFingerprint and openssl use.
+// uppercase hex.
 func Fingerprint(der []byte) string {
 	sum := sha256.Sum256(der)
 	h := strings.ToUpper(hex.EncodeToString(sum[:]))

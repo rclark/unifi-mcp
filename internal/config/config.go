@@ -1,9 +1,6 @@
-// Package config defines the unifi-mcp settings: what can go in the settings
-// file, each setting's environment override, default and validation.
-//
-// It does no I/O beyond locating the file. Reading and writing it (via viper)
-// and applying environment overrides is the CLI's job; see package cmd.
-// The API key is never a setting.
+// Package config defines each unifi-mcp setting with its environment override,
+// default and validation. The package does no I/O beyond locating the settings
+// file. The API key is never a setting.
 package config
 
 import (
@@ -132,8 +129,8 @@ func (f *File) Values() map[string]any {
 	return m
 }
 
-// Path returns UNIFI_CONFIG, or config.json in the user config directory
-// (~/Library/Application Support/unifi-mcp on macOS).
+// Path returns UNIFI_CONFIG, or config.json in the unifi-mcp folder of the user
+// config directory.
 func Path(getenv func(string) string) (string, error) {
 	if p := strings.TrimSpace(getenv("UNIFI_CONFIG")); p != "" {
 		return p, nil
@@ -145,7 +142,7 @@ func Path(getenv func(string) string) (string, error) {
 	return filepath.Join(dir, "unifi-mcp", "config.json"), nil
 }
 
-// NormalizeHost turns "10.0.20.1" into "https://10.0.20.1" and rejects paths.
+// NormalizeHost turns "10.0.20.1" into "https://10.0.20.1". It rejects paths.
 func NormalizeHost(s string) (string, error) {
 	s = strings.TrimSpace(s)
 	if !strings.Contains(s, "://") {
@@ -164,8 +161,8 @@ func NormalizeHost(s string) (string, error) {
 	return u.Scheme + "://" + u.Host, nil
 }
 
-// NormalizeFingerprint validates a SHA-256 fingerprint and formats it as
-// colon-separated uppercase hex.
+// NormalizeFingerprint validates a SHA-256 fingerprint. It returns the
+// fingerprint as colon-separated uppercase hex.
 func NormalizeFingerprint(s string) (string, error) {
 	b, err := unifi.ParseFingerprint(s)
 	if err != nil {
@@ -178,7 +175,8 @@ func NormalizeFingerprint(s string) (string, error) {
 	return strings.Join(parts, ":"), nil
 }
 
-// NormalizeBasePath makes sure the API path starts with / and is a plain path.
+// NormalizeBasePath makes the API path start with /. It rejects anything but a
+// plain path.
 func NormalizeBasePath(s string) (string, error) {
 	if !strings.HasPrefix(s, "/") {
 		s = "/" + s

@@ -13,8 +13,8 @@ import (
 	"golang.org/x/term"
 )
 
-// readSecret reads a secret without echo from a terminal, or one line from
-// piped stdin. Prompts go to stderr.
+// readSecret reads a secret from a terminal without echo. From piped stdin it
+// reads one line. Prompts go to stderr.
 func readSecret(prompt string) (string, error) {
 	fd := int(os.Stdin.Fd())
 	var raw string

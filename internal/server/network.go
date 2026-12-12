@@ -43,7 +43,8 @@ const siteCacheTTL = 5 * time.Minute
 
 var uuidRE = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
-// resolveSite maps a site ID / internal reference / name (or nothing) to a site ID.
+// resolveSite maps a site ID, internal reference or name to a site ID. An empty
+// site resolves to the default site or the console's only site.
 func (n *siteResolver) resolveSite(ctx context.Context, site string) (string, error) {
 	site = strings.TrimSpace(site)
 	if site == "" {

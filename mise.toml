@@ -6,7 +6,7 @@
 go = "1.27.1"
 
 [env]
-CGO_ENABLED = "1"                     # keychain support uses Apple's Security framework via cgo
+CGO_ENABLED = "1"
 
 [tasks.build]
 description = "Build dist/unifi-mcp"
@@ -25,7 +25,7 @@ run = [
 
 [tasks.install]
 description = "Install unifi-mcp to ~/go/bin"
-env = { GOBIN = "{{env.HOME}}/go/bin" }      # mise points GOBIN at its own Go install by default
+env = { GOBIN = "{{env.HOME}}/go/bin" }
 depends = ["lint", "test"]
 run = [
   "go install -trimpath .",

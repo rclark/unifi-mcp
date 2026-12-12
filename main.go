@@ -1,8 +1,6 @@
-// Command unifi-mcp is an MCP server (stdio) for the UniFi Network
-// Integration API on a local UniFi console.
-//
-// Run with no command to start the server. The command line is defined in
-// package cmd; see `unifi-mcp --help`.
+// Command unifi-mcp is a stdio MCP server for the UniFi Network and Protect
+// Integration APIs on a local UniFi console. It starts the server when run with
+// no command.
 package main
 
 import (

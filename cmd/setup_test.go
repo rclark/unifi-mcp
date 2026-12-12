@@ -16,8 +16,8 @@ import (
 	"github.com/rclark/unifi-mcp/internal/unifi"
 )
 
-// fakeConsole is a TLS server with a self-signed cert serving the
-// Integration API under prefix, accepting only goodKey.
+// fakeConsole is a TLS server with a self-signed certificate. It serves the
+// Integration API under prefix. It accepts only the key good-key.
 func fakeConsole(t *testing.T, prefix string, sites string) *httptest.Server {
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !strings.HasPrefix(r.URL.Path, prefix+"/v1/") {
@@ -160,8 +160,7 @@ func TestSetupRerunKeepsKeyAndDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Enter for host (saved), no cert prompt (matches), "n" keep key,
-	// Enter for site (saved), "y" enable writes.
+	// keep host, no cert prompt, keep key, keep site, enable writes.
 	s, out, secretCalls := newTestSetup(t, "\nn\n\ny\n", "unused", kc, path)
 	if err := runSetup(s); err != nil {
 		t.Fatalf("setup: %v\n%s", err, out)

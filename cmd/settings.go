@@ -1,7 +1,7 @@
 package cmd
 
-// Support code shared by the commands: the settings file (via viper), runtime
-// environment overrides, the keychain item and the UniFi client.
+// Support code shared by the commands: the settings file, environment
+// overrides, the keychain item and the UniFi clients.
 
 import (
 	"errors"
@@ -26,9 +26,8 @@ const (
 	keychainLabel          = "unifi-mcp API key"
 )
 
-// openSettings loads the settings file into a viper instance. Viper only ever
-// sees the file: no environment variables are bound, so saving writes back
-// exactly the file's settings plus whatever the caller changed.
+// openSettings loads the settings file into a viper instance. The instance
+// binds no environment variables.
 func openSettings(path string) (*viper.Viper, error) {
 	v := viper.New()
 	v.SetConfigFile(path)
@@ -41,7 +40,7 @@ func openSettings(path string) (*viper.Viper, error) {
 }
 
 // readSettings returns the settings saved in the file. A missing file gives
-// empty settings; an unknown key (such as an API key added by hand) is an error.
+// empty settings. An unknown key is an error.
 func readSettings(path string) (config.File, error) {
 	v, err := openSettings(path)
 	if err != nil {
@@ -54,8 +53,8 @@ func readSettings(path string) (config.File, error) {
 	return f, nil
 }
 
-// saveSettings writes every setting in f to the file. Unset settings are
-// written as empty values, which read back as unset.
+// saveSettings writes every setting in f to the file. It writes an unset
+// setting as an empty value.
 func saveSettings(path string, f config.File) error {
 	v, err := openSettings(path)
 	if err != nil {
@@ -71,8 +70,8 @@ func saveSettings(path string, f config.File) error {
 }
 
 // applyEnv overrides settings with any non-empty UNIFI_<SETTING> variable.
-// These are per-process overrides (for example from one MCP client's config);
-// they go through the same validation as `config set` and are never saved.
+// Overrides pass the same validation as `config set`. applyEnv never saves
+// them.
 func applyEnv(f *config.File, getenv func(string) string) error {
 	for _, s := range config.Settings {
 		if v := strings.TrimSpace(getenv(s.Env)); v != "" {
@@ -85,7 +84,7 @@ func applyEnv(f *config.File, getenv func(string) string) error {
 }
 
 // apiKey returns UNIFI_API_KEY, or the key stored in the keychain. A missing
-// keychain item gives "" with no error; a denied one is an error.
+// keychain item gives an empty key and no error. A denied item is an error.
 func apiKey(service string, getenv func(string) string) (string, error) {
 	if k := strings.TrimSpace(getenv("UNIFI_API_KEY")); k != "" {
 		return k, nil

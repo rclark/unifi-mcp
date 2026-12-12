@@ -43,7 +43,7 @@ write tools are enabled. Run it again any time; current values are defaults.`,
 	}
 }
 
-// setupFlow holds everything setup touches, so tests can drive it.
+// setupFlow holds everything setup touches.
 type setupFlow struct {
 	in          io.Reader
 	out         io.Writer
@@ -204,8 +204,8 @@ func runSetup(s setupFlow) error {
 	return nil
 }
 
-// chooseKey returns the key to test, and whether it should be saved after a
-// successful test.
+// chooseKey returns the key to test. It also reports whether setup should save
+// the key after a successful test.
 func (s setupFlow) chooseKey() (string, bool, error) {
 	existing, err := s.kcGet(s.service, keychainAccount)
 	canSave := true

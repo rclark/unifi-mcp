@@ -23,7 +23,7 @@ func runCLI(t *testing.T, path string, args ...string) (string, error) {
 }
 
 func TestConfigSetShowUnset(t *testing.T) {
-	// A service with no items, so key status reads are harmless.
+	// A keychain service with no items.
 	t.Setenv("UNIFI_KEYCHAIN_SERVICE", "unifi-mcp-test-no-such-service")
 	path := filepath.Join(t.TempDir(), "config.json")
 
@@ -125,7 +125,8 @@ func TestSettingsFileRoundTrip(t *testing.T) {
 		t.Errorf("mode = %v", st.Mode().Perm())
 	}
 
-	// Clearing a setting writes an empty value, which reads back as unset.
+	// Clearing a setting writes an empty value. An empty value reads back as
+	// unset.
 	want.Site, want.AllowWrites = "", false
 	if err := saveSettings(path, want); err != nil {
 		t.Fatal(err)
@@ -134,7 +135,7 @@ func TestSettingsFileRoundTrip(t *testing.T) {
 		t.Errorf("after clearing: %+v", got)
 	}
 
-	// An unknown key, such as an API key added by hand, is rejected.
+	// readSettings rejects an unknown key such as a hand-added API key.
 	if err := os.WriteFile(path, []byte(`{"host":"x","api_key":"oops"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}

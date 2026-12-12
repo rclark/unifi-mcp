@@ -1,5 +1,5 @@
 // Package cmd defines the unifi-mcp command line. Each file holds one
-// cobra.Command; the work itself lives in the internal packages.
+// cobra.Command.
 package cmd
 
 import (
@@ -17,7 +17,7 @@ import (
 
 var version = "0.7.0"
 
-// options are shared by every command.
+// options holds the values that every command shares.
 type options struct {
 	configPath string
 	service    string
@@ -28,8 +28,8 @@ func Execute(ctx context.Context) error {
 	return NewRootCmd().ExecuteContext(ctx)
 }
 
-// NewRootCmd builds the command tree. With no subcommand it serves MCP over
-// stdio, which is how MCP clients run it.
+// NewRootCmd builds the command tree. With no subcommand, the root command
+// serves MCP over stdio.
 func NewRootCmd() *cobra.Command {
 	o := &options{service: os.Getenv("UNIFI_KEYCHAIN_SERVICE")}
 	if o.service == "" {
@@ -66,7 +66,6 @@ or from UNIFI_API_KEY.`,
 }
 
 func serve(ctx context.Context, o *options) error {
-	// stdout carries the MCP protocol; all logging goes to stderr.
 	log.SetOutput(os.Stderr)
 	log.SetFlags(0)
 	log.SetPrefix("unifi-mcp: ")

@@ -342,8 +342,8 @@ func mergeAllOf(m map[string]any) map[string]any {
 	return out
 }
 
-// mergeObjects combines two object schemas. b wins conflicts other than
-// description and required. a keeps its description. required becomes the union of both.
+// mergeObjects combines two object schemas. b wins every conflict except
+// description and required. required becomes the union of both.
 func mergeObjects(a, b map[string]any) map[string]any {
 	out := maps.Clone(a)
 	if out == nil {

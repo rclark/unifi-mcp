@@ -17,8 +17,8 @@ const DefaultBasePath = "/proxy/network/integration"
 // ProtectBasePath is the UniFi Protect Integration API prefix on a UniFi OS console.
 const ProtectBasePath = "/proxy/protect/integration"
 
-// BaseURL joins a console address and API prefix into a client BaseURL,
-// e.g. "10.0.20.1", "" → "https://10.0.20.1/proxy/network/integration".
+// BaseURL joins a console address and API prefix into a client BaseURL. An
+// empty prefix uses DefaultBasePath.
 func BaseURL(host, basePath string) string {
 	host = strings.TrimRight(strings.TrimSpace(host), "/")
 	if host != "" && !strings.Contains(host, "://") {
@@ -34,9 +34,9 @@ func BaseURL(host, basePath string) string {
 	return host + strings.TrimRight(basePath, "/")
 }
 
-// InspectCertificate connects to a console address (https://host[:port]) and
-// reports whether its certificate verifies against the system roots. If it
-// doesn't, the leaf certificate is returned so the caller can pin it.
+// InspectCertificate connects to a console address. It reports whether the
+// certificate verifies against the system roots. It returns the leaf of an
+// untrusted certificate.
 func InspectCertificate(host string, timeout time.Duration) (trusted bool, leaf *x509.Certificate, err error) {
 	u, err := url.Parse(host)
 	if err != nil {

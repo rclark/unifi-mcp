@@ -16,8 +16,8 @@ import (
 
 // Options control which tools the server exposes and how they behave.
 type Options struct {
-	// DefaultSite is used when a tool call omits "site". It may be a site ID,
-	// internal reference (e.g. "default") or display name.
+	// Tool calls that omit "site" use DefaultSite. DefaultSite may be a site
+	// ID, an internal reference such as "default" or a display name.
 	DefaultSite string
 	// AllowWrites registers the tools that change settings or take actions.
 	AllowWrites bool
@@ -97,8 +97,8 @@ func instructions(rt *runtime, built map[string]*appTools, writes bool) string {
 	return b.String()
 }
 
-// addTool registers a tool whose handler returns raw JSON, which is passed
-// to the model as text content.
+// addTool registers a tool whose handler returns raw JSON. The tool passes the
+// JSON to the client as text content.
 func addTool[In any](s *mcp.Server, t *mcp.Tool, fn func(context.Context, In) (json.RawMessage, error)) {
 	mcp.AddTool(s, t, func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
 		raw, err := fn(ctx, in)

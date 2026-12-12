@@ -13,7 +13,8 @@ static CFStringRef kc_str(const char *s) {
 	return CFStringCreateWithCString(NULL, s, kCFStringEncodingUTF8);
 }
 
-// kc_query builds {class: generic password, service, account}. Caller releases.
+// kc_query builds {class: generic password, service, account}. The caller
+// releases the result.
 static CFMutableDictionaryRef kc_query(const char *service, const char *account) {
 	CFMutableDictionaryRef q = CFDictionaryCreateMutable(NULL, 0,
 		&kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
@@ -46,8 +47,8 @@ static OSStatus kc_get(const char *service, const char *account, void **out, siz
 	return errSecSuccess;
 }
 
-// kc_set replaces any existing item with a new one. A new item (no explicit
-// kSecAttrAccess) gets the default ACL, which trusts only the calling app.
+// kc_set replaces any existing item with a new one. The new item gets the
+// default access list. That list trusts only the calling app.
 static OSStatus kc_set(const char *service, const char *account, const char *label,
                        const void *data, size_t len) {
 	CFMutableDictionaryRef q = kc_query(service, account);
@@ -122,8 +123,8 @@ func Get(service, account string) (string, error) {
 	return C.GoStringN((*C.char)(out), C.int(n)), nil
 }
 
-// Set stores secret for service/account, replacing any existing item so the
-// new item's access list trusts only the calling binary.
+// Set stores secret for service/account. It replaces any existing item. The new
+// item's access list trusts only the calling binary.
 func Set(service, account, label, secret string) error {
 	if err := validate(service, account); err != nil {
 		return err

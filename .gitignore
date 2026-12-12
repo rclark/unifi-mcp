@@ -5,7 +5,7 @@
 *.out
 coverage.*
 
-# Local overrides and secrets (API keys belong in the Keychain)
+# Local overrides and secrets
 mise.local.toml
 .env
 .env.*
