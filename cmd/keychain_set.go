@@ -11,12 +11,11 @@ import (
 
 func newKeychainSetCmd(o *options) *cobra.Command {
 	return &cobra.Command{
-		Use:       "set",
-		Short:     "Save the API key (prompts; input is hidden)",
-		Args:      keychainArgs,
-		ValidArgs: keychainValidArgs,
+		Use:   "set",
+		Short: "Save the API key (prompts; input is hidden)",
+		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			secret, err := readSecret("Paste the UniFi Network API key (input hidden): ")
+			secret, err := readSecret("Paste the UniFi API key (input hidden): ")
 			if err != nil {
 				return err
 			}

@@ -11,10 +11,9 @@ import (
 
 func newKeychainCheckCmd(o *options) *cobra.Command {
 	return &cobra.Command{
-		Use:       "check",
-		Short:     "Confirm this binary can read the key (approve any prompt)",
-		Args:      keychainArgs,
-		ValidArgs: keychainValidArgs,
+		Use:   "check",
+		Short: "Confirm this binary can read the key (approve any prompt)",
+		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if _, err := keychain.Get(o.service, keychainAccount); err != nil {
 				if errors.Is(err, keychain.ErrNotFound) {

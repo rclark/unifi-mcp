@@ -30,7 +30,7 @@ func newSetupCmd(o *options) *cobra.Command {
 		Use:   "setup",
 		Short: "Interactive setup: console address, certificate, API key, site",
 		Long: `Walks through connecting to your UniFi console: suggests your default
-gateway, shows and pins the console's certificate, tests your Network API key
+gateway, shows and pins the console's certificate, tests your API key
 and saves it to the login keychain, then picks a default site and whether
 write tools are enabled. Run it again any time; current values are defaults.`,
 		Args: cobra.NoArgs,
@@ -142,7 +142,7 @@ func runSetup(s setupFlow) error {
 	}
 
 	// 3. API key.
-	key, save, err := s.networkKey()
+	key, save, err := s.chooseKey()
 	if err != nil {
 		return err
 	}
@@ -206,14 +206,14 @@ func runSetup(s setupFlow) error {
 	return nil
 }
 
-// networkKey returns the key to test, and whether it should be saved after a
+// chooseKey returns the key to test, and whether it should be saved after a
 // successful test.
-func (s setupFlow) networkKey() (string, bool, error) {
+func (s setupFlow) chooseKey() (string, bool, error) {
 	existing, err := s.kcGet(s.service, keychainAccount)
 	canSave := true
 	switch {
 	case err == nil:
-		replace, err := s.confirm("\nA Network API key is already in the keychain. Replace it?", false)
+		replace, err := s.confirm("\nAn API key is already in the keychain. Replace it?", false)
 		if err != nil {
 			return "", false, err
 		}
@@ -228,7 +228,7 @@ func (s setupFlow) networkKey() (string, bool, error) {
 		return "", false, err
 	}
 	fmt.Fprintln(s.out, "\nCreate a key in UniFi Network under Settings → Control Plane → Integrations.")
-	key, err := s.readSecret("Network API key (input hidden): ")
+	key, err := s.readSecret("API key (input hidden): ")
 	return key, canSave, err
 }
 

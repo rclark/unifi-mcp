@@ -16,7 +16,7 @@ func TestRoundTrip(t *testing.T) {
 		t.Skip("set UNIFI_MCP_KEYCHAIN_TEST=1 to run (creates and deletes a temporary login keychain item)")
 	}
 	service := fmt.Sprintf("unifi-mcp-test-%d", os.Getpid())
-	const account = "network-api-key"
+	const account = "api-key"
 	t.Cleanup(func() { Delete(service, account) })
 
 	if _, err := Get(service, account); !errors.Is(err, ErrNotFound) {

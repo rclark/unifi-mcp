@@ -19,11 +19,11 @@ import (
 	"github.com/rclark/unifi-mcp/internal/unifi"
 )
 
-// The keychain item that holds the Network API key.
+// The keychain item that holds the API key.
 const (
 	defaultKeychainService = "unifi-mcp" // override with UNIFI_KEYCHAIN_SERVICE
-	keychainAccount        = "network-api-key"
-	keychainLabel          = "unifi-mcp network API key"
+	keychainAccount        = "api-key"
+	keychainLabel          = "unifi-mcp API key"
 )
 
 // openSettings loads the settings file into a viper instance. Viper only ever

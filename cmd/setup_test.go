@@ -104,7 +104,7 @@ func TestSetupFirstRun(t *testing.T) {
 	if fc != want {
 		t.Errorf("config = %+v\nwant     %+v", fc, want)
 	}
-	if kc["unifi-mcp/network-api-key"] != "good-key" {
+	if kc["unifi-mcp/api-key"] != "good-key" {
 		t.Errorf("key not saved: %v", kc)
 	}
 	if st, _ := os.Stat(path); st.Mode().Perm() != 0o600 {
@@ -149,7 +149,7 @@ func TestSetupDeclineCertificate(t *testing.T) {
 func TestSetupRerunKeepsKeyAndDefaults(t *testing.T) {
 	srv := fakeConsole(t, "/proxy/network/integration", twoSites)
 	path := filepath.Join(t.TempDir(), "config.json")
-	kc := fakeKeychain{"unifi-mcp/network-api-key": "good-key"}
+	kc := fakeKeychain{"unifi-mcp/api-key": "good-key"}
 	if err := saveSettings(path, config.File{
 		Host:           srv.URL,
 		TLSFingerprint: unifi.Fingerprint(srv.Certificate().Raw),

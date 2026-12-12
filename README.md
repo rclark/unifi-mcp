@@ -52,7 +52,7 @@ A `UNIFI_*` environment variable, for example one set in an MCP config, override
 
 | Variable | Purpose |
 |---|---|
-| `UNIFI_API_KEY` | Network API key, used instead of the Keychain. |
+| `UNIFI_API_KEY` | API key. The server uses it instead of the Keychain. |
 | `UNIFI_CONFIG` | Use a different settings file. |
 | `UNIFI_KEYCHAIN_SERVICE` | Keychain service name for the stored key. Defaults to `unifi-mcp`. |
 
@@ -66,11 +66,11 @@ unifi-mcp keychain check    # confirm this binary can read it
 unifi-mcp keychain delete
 ```
 
-The key is stored as a generic password under service `unifi-mcp`, account `network-api-key`.
+The key is stored as a generic password under service `unifi-mcp`, account `api-key`.
 
 How it's protected:
 
-- The program saves and reads the key itself through Apple's Security framework. The item's access list trusts only this binary, so any other program that asks for it gets a macOS prompt you can deny. To confirm, open the "unifi-mcp network API key" item in Keychain Access and look at the Access Control tab.
+- The program saves and reads the key itself through Apple's Security framework. The item's access list trusts only this binary, so any other program that asks for it gets a macOS prompt you can deny. To confirm, open the "unifi-mcp API key" item in Keychain Access and look at the Access Control tab.
 - Don't use `UNIFI_API_KEY=$(security find-generic-password …)` in a wrapper. That makes `/usr/bin/security` the trusted reader, and any program can run it.
 - **After every rebuild or `go install`**, macOS treats the binary as a different app and asks once before releasing the key. MCP clients start the server in the background, so approve it from a terminal first: run `unifi-mcp keychain check` and click **Always Allow**. A binary that was swapped or modified can't read the key without that prompt.
 - It doesn't protect against processes running as root, or anything you approve in the prompt.

@@ -10,10 +10,9 @@ import (
 
 func newKeychainDeleteCmd(o *options) *cobra.Command {
 	return &cobra.Command{
-		Use:       "delete",
-		Short:     "Remove the stored key",
-		Args:      keychainArgs,
-		ValidArgs: keychainValidArgs,
+		Use:   "delete",
+		Short: "Remove the stored key",
+		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if err := keychain.Delete(o.service, keychainAccount); err != nil {
 				return err
