@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"bufio"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -13,10 +13,10 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
-	"strconv"
 	"strings"
 	"time"
 
+	"charm.land/huh/v2"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
@@ -45,8 +45,9 @@ write tools are enabled. Run it again any time; current values are defaults.`,
 
 // setupFlow holds everything setup touches, so tests can drive it.
 type setupFlow struct {
-	in          *bufio.Reader
+	in          io.Reader
 	out         io.Writer
+	accessible  bool
 	readSecret  func(prompt string) (string, error)
 	kcGet       func(service, account string) (string, error)
 	kcSet       func(service, account, label, secret string) error
@@ -61,10 +62,9 @@ type setupFlow struct {
 // newTerminalSetup wires setup to the real terminal, keychain and network.
 func newTerminalSetup(configPath, service string) setupFlow {
 	exe, _ := os.Executable()
-	return setupFlow{
-		in:          bufio.NewReader(os.Stdin),
+	s := setupFlow{
+		in:          os.Stdin,
 		out:         os.Stderr,
-		readSecret:  readSecret,
 		kcGet:       keychain.Get,
 		kcSet:       keychain.Set,
 		gateway:     defaultGateway,
@@ -74,6 +74,8 @@ func newTerminalSetup(configPath, service string) setupFlow {
 		dialTimeout: 5 * time.Second,
 		version:     version,
 	}
+	s.readSecret = s.askSecret
+	return s
 }
 
 // runSetup walks through setup and writes the settings file at the end.
@@ -83,7 +85,7 @@ func runSetup(s setupFlow) error {
 		return err
 	}
 	w := s.out
-	fmt.Fprintln(w, "UniFi MCP setup. Press Enter to keep the value in [brackets].")
+	fmt.Fprintln(w, "UniFi MCP setup. Press Enter to keep each current value.")
 
 	// 1. Console address.
 	def := fc.Host
@@ -92,20 +94,16 @@ func runSetup(s setupFlow) error {
 			def = "https://" + gw
 		}
 	}
-	var host string
-	for {
-		in, err := s.ask("\nConsole address (UniFi gateway or Cloud Key)", def)
-		if err != nil {
-			return err
-		}
-		host, err = config.NormalizeHost(in)
-		if err == nil && !strings.HasPrefix(host, "https://") {
-			err = errors.New("use an https:// address; the API key would be sent unencrypted otherwise")
-		}
-		if err == nil {
-			break
-		}
-		fmt.Fprintf(w, "  %v\n", err)
+	in, err := s.ask("Console address (UniFi gateway or Cloud Key)", def, func(v string) error {
+		_, err := consoleHost(v)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	host, err := consoleHost(in)
+	if err != nil {
+		return err
 	}
 
 	// 2. Certificate.
@@ -183,7 +181,7 @@ func runSetup(s setupFlow) error {
 	}
 
 	// 7. Write access.
-	allow, err := s.confirm("\nEnable tools that make changes (settings, firewall, Wi-Fi, devices, guests, cameras and alarms)?", fc.AllowWrites)
+	allow, err := s.confirm("Enable tools that make changes (settings, firewall, Wi-Fi, devices, guests, cameras and alarms)?", fc.AllowWrites)
 	if err != nil {
 		return err
 	}
@@ -213,7 +211,7 @@ func (s setupFlow) chooseKey() (string, bool, error) {
 	canSave := true
 	switch {
 	case err == nil:
-		replace, err := s.confirm("\nAn API key is already in the keychain. Replace it?", false)
+		replace, err := s.confirm("An API key is already in the keychain. Replace it?", false)
 		if err != nil {
 			return "", false, err
 		}
@@ -228,7 +226,7 @@ func (s setupFlow) chooseKey() (string, bool, error) {
 		return "", false, err
 	}
 	fmt.Fprintln(s.out, "\nCreate a key in UniFi Network under Settings → Control Plane → Integrations.")
-	key, err := s.readSecret("API key (input hidden): ")
+	key, err := s.readSecret("API key")
 	return key, canSave, err
 }
 
@@ -317,62 +315,66 @@ func (s setupFlow) chooseSite(ctx context.Context, c *unifi.Client, current stri
 		return ref(page.Data[0]), nil
 	}
 
-	fmt.Fprintln(s.out, "\nSites on this console:")
-	def := "1"
+	site := ref(page.Data[0])
+	options := make([]huh.Option[string], len(page.Data))
 	for i, st := range page.Data {
-		fmt.Fprintf(s.out, "  %d) %s\n", i+1, st.Name)
+		options[i] = huh.NewOption(st.Name, ref(st))
 		if current != "" && (strings.EqualFold(current, st.ID) || strings.EqualFold(current, st.InternalReference) || strings.EqualFold(current, st.Name)) {
-			def = strconv.Itoa(i + 1)
+			site = ref(st)
 		}
 	}
-	for {
-		in, err := s.ask("Default site (number)", def)
-		if err != nil {
-			return "", err
-		}
-		if n, err := strconv.Atoi(in); err == nil && n >= 1 && n <= len(page.Data) {
-			return ref(page.Data[n-1]), nil
-		}
-		fmt.Fprintf(s.out, "  Enter a number from 1 to %d.\n", len(page.Data))
-	}
+	err = s.run(huh.NewSelect[string]().Title("Default site").Options(options...).Value(&site))
+	return site, err
 }
 
-func (s setupFlow) ask(label, def string) (string, error) {
-	if def != "" {
-		fmt.Fprintf(s.out, "%s [%s]: ", label, def)
-	} else {
-		fmt.Fprintf(s.out, "%s: ", label)
-	}
-	line, err := s.in.ReadString('\n')
-	if err != nil && (err != io.EOF || line == "") {
-		return "", errors.New("setup cancelled")
-	}
-	if line = strings.TrimSpace(line); line != "" {
-		return line, nil
-	}
-	return def, nil
+// ask shows a text field filled with def. An empty answer keeps def.
+func (s setupFlow) ask(title, def string, validate func(string) error) (string, error) {
+	v := def
+	err := s.run(huh.NewInput().Title(title).Value(&v).Validate(func(in string) error {
+		return validate(cmp.Or(strings.TrimSpace(in), def))
+	}))
+	return cmp.Or(strings.TrimSpace(v), def), err
 }
 
-func (s setupFlow) confirm(label string, def bool) (bool, error) {
-	hint := "y/N"
-	if def {
-		hint = "Y/n"
+func (s setupFlow) confirm(title string, def bool) (bool, error) {
+	v := def
+	err := s.run(huh.NewConfirm().Title(title).Value(&v))
+	return v, err
+}
+
+// askSecret shows a hidden text field for the API key.
+func (s setupFlow) askSecret(title string) (string, error) {
+	var key string
+	err := s.run(huh.NewInput().Title(title).EchoMode(huh.EchoModePassword).Value(&key).Validate(func(in string) error {
+		_, err := cleanKey(in)
+		return err
+	}))
+	if err != nil {
+		return "", err
 	}
-	for {
-		fmt.Fprintf(s.out, "%s [%s]: ", label, hint)
-		line, err := s.in.ReadString('\n')
-		if err != nil && (err != io.EOF || line == "") {
-			return false, errors.New("setup cancelled")
-		}
-		switch strings.ToLower(strings.TrimSpace(line)) {
-		case "":
-			return def, nil
-		case "y", "yes":
-			return true, nil
-		case "n", "no":
-			return false, nil
-		}
+	return cleanKey(key)
+}
+
+// run shows one field as a form. It returns after the user answers.
+func (s setupFlow) run(field huh.Field) error {
+	err := huh.NewForm(huh.NewGroup(field)).
+		WithInput(s.in).
+		WithOutput(s.out).
+		WithAccessible(s.accessible).
+		Run()
+	if errors.Is(err, huh.ErrUserAborted) {
+		return errors.New("setup cancelled")
 	}
+	return err
+}
+
+// consoleHost normalizes a console address. It rejects any scheme other than https.
+func consoleHost(in string) (string, error) {
+	host, err := config.NormalizeHost(in)
+	if err == nil && !strings.HasPrefix(host, "https://") {
+		err = errors.New("use an https:// address; the API key would be sent unencrypted otherwise")
+	}
+	return host, err
 }
 
 func sameFingerprint(a, b string) bool {

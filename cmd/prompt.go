@@ -33,6 +33,11 @@ func readSecret(prompt string) (string, error) {
 		}
 		raw = line
 	}
+	return cleanKey(raw)
+}
+
+// cleanKey trims an API key. It rejects an empty key and a key that contains whitespace.
+func cleanKey(raw string) (string, error) {
 	secret := strings.TrimSpace(raw)
 	if secret == "" {
 		return "", errors.New("no key entered")

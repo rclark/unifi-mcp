@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"bufio"
 	"bytes"
 	"net/http"
 	"net/http/httptest"
@@ -9,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/rclark/unifi-mcp/internal/config"
@@ -64,8 +64,9 @@ func newTestSetup(t *testing.T, input, secret string, kc fakeKeychain, configPat
 	out := &bytes.Buffer{}
 	secretCalls := 0
 	return setupFlow{
-		in:  bufio.NewReader(strings.NewReader(input)),
-		out: out,
+		in:         iotest.OneByteReader(strings.NewReader(input)),
+		out:        out,
+		accessible: true,
 		readSecret: func(string) (string, error) {
 			secretCalls++
 			return secret, nil
@@ -86,8 +87,9 @@ func TestSetupFirstRun(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "unifi-mcp", "config.json")
 	kc := fakeKeychain{}
 
-	// host, trust cert, pick site 2, keep writes off.
-	s, out, _ := newTestSetup(t, srv.URL+"\ny\n2\n\n", "good-key", kc, path)
+	// gateway default, trust cert, pick site 2, keep writes off.
+	s, out, _ := newTestSetup(t, "\ny\n2\n\n", "good-key", kc, path)
+	s.gateway = func() string { return strings.TrimPrefix(srv.URL, "https://") }
 	if err := runSetup(s); err != nil {
 		t.Fatalf("setup: %v\n%s", err, out)
 	}
@@ -110,7 +112,7 @@ func TestSetupFirstRun(t *testing.T) {
 	if st, _ := os.Stat(path); st.Mode().Perm() != 0o600 {
 		t.Errorf("config mode = %v", st.Mode().Perm())
 	}
-	for _, s := range []string{"[https://10.0.20.1]", "UniFi Network 9.4.19", "claude mcp add -s user unifi -- /Users/someone/go/bin/unifi-mcp"} {
+	for _, s := range []string{"UniFi Network 9.4.19", "claude mcp add -s user unifi -- /Users/someone/go/bin/unifi-mcp"} {
 		if !strings.Contains(out.String(), s) {
 			t.Errorf("output missing %q:\n%s", s, out)
 		}

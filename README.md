@@ -142,7 +142,7 @@ Three Protect operations have no tool:
 
 ## Command line
 
-The CLI is built on [cobra](https://github.com/spf13/cobra), and settings are loaded with [viper](https://github.com/spf13/viper).
+The CLI is built on [cobra](https://github.com/spf13/cobra), and settings are loaded with [viper](https://github.com/spf13/viper). The `setup` prompts use [huh](https://github.com/charmbracelet/huh).
 
 ```bash
 unifi-mcp --help                 # all commands; add --help to any command for details
