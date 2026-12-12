@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"unifi-mcp/internal/unifi"
+	"github.com/rclark/unifi-mcp/internal/unifi"
 )
 
 // siteResolver maps site IDs, internal references and names to Network site IDs.

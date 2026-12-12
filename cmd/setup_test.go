@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"unifi-mcp/internal/config"
-	"unifi-mcp/internal/keychain"
-	"unifi-mcp/internal/unifi"
+	"github.com/rclark/unifi-mcp/internal/config"
+	"github.com/rclark/unifi-mcp/internal/keychain"
+	"github.com/rclark/unifi-mcp/internal/unifi"
 )
 
 // fakeConsole is a TLS server with a self-signed cert serving the

@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	"unifi-mcp/internal/unifi"
+	"github.com/rclark/unifi-mcp/internal/unifi"
 )
 
 // File holds every setting.

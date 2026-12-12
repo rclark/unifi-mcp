@@ -14,9 +14,9 @@ import (
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/spf13/viper"
 
-	"unifi-mcp/internal/config"
-	"unifi-mcp/internal/keychain"
-	"unifi-mcp/internal/unifi"
+	"github.com/rclark/unifi-mcp/internal/config"
+	"github.com/rclark/unifi-mcp/internal/keychain"
+	"github.com/rclark/unifi-mcp/internal/unifi"
 )
 
 // The keychain item that holds the Network API key.

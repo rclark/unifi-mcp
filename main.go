@@ -11,7 +11,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"unifi-mcp/cmd"
+	"github.com/rclark/unifi-mcp/cmd"
 )
 
 func main() {

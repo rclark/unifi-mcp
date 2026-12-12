@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"unifi-mcp/internal/config"
+	"github.com/rclark/unifi-mcp/internal/config"
 )
 
 // runCLI executes the real cobra command tree against a temp settings file.

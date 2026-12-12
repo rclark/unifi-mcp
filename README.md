@@ -15,7 +15,7 @@ unifi-mcp setup
 claude mcp add -s user unifi -- ~/go/bin/unifi-mcp
 ```
 
-Without mise, `go install -trimpath .` works too (it needs Go 1.27 and the Xcode Command Line Tools).
+`go install -trimpath github.com/rclark/unifi-mcp@latest` installs the server without mise. That build needs Go 1.27 and the Xcode Command Line Tools.
 
 `setup` asks a few questions and saves the answers:
 

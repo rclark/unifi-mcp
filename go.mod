@@ -1,4 +1,4 @@
-module unifi-mcp
+module github.com/rclark/unifi-mcp
 
 go 1.27.1
 

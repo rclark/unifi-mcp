@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"unifi-mcp/internal/keychain"
+	"github.com/rclark/unifi-mcp/internal/keychain"
 )
 
 func newKeychainDeleteCmd(o *options) *cobra.Command {

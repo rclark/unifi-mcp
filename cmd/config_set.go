@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"unifi-mcp/internal/config"
+	"github.com/rclark/unifi-mcp/internal/config"
 )
 
 func newConfigSetCmd(o *options) *cobra.Command {

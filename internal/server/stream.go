@@ -10,7 +10,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"unifi-mcp/internal/unifi"
+	"github.com/rclark/unifi-mcp/internal/unifi"
 )
 
 const (

@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"unifi-mcp/internal/config"
-	"unifi-mcp/internal/keychain"
+	"github.com/rclark/unifi-mcp/internal/config"
+	"github.com/rclark/unifi-mcp/internal/keychain"
 )
 
 func newConfigShowCmd(o *options) *cobra.Command {

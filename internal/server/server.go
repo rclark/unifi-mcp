@@ -11,7 +11,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"unifi-mcp/internal/unifi"
+	"github.com/rclark/unifi-mcp/internal/unifi"
 )
 
 // Options control which tools the server exposes and how they behave.

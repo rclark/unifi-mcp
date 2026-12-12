@@ -20,7 +20,7 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"unifi-mcp/internal/unifi"
+	"github.com/rclark/unifi-mcp/internal/unifi"
 )
 
 // inlineBodyLimit is the JSON size in bytes of the largest body schema a tool definition includes.

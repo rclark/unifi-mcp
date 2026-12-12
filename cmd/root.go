@@ -11,8 +11,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/spf13/cobra"
 
-	"unifi-mcp/internal/config"
-	"unifi-mcp/internal/server"
+	"github.com/rclark/unifi-mcp/internal/config"
+	"github.com/rclark/unifi-mcp/internal/server"
 )
 
 var version = "0.7.0"
