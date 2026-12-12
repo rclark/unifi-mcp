@@ -1,0 +1,16 @@
+# Build output
+/dist/
+/unifi-mcp
+*.test
+*.out
+coverage.*
+
+# Local overrides and secrets (API keys belong in the Keychain)
+mise.local.toml
+.env
+.env.*
+
+# OS and editor files
+.DS_Store
+.idea/
+*.swp

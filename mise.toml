@@ -1,0 +1,55 @@
+# Toolchain and tasks for unifi-mcp.
+#   mise install        install the pinned tools
+#   mise tasks          list tasks
+
+[tools]
+go = "1.27.1"
+
+[env]
+CGO_ENABLED = "1"                     # keychain support uses Apple's Security framework via cgo
+
+[tasks.build]
+description = "Build dist/unifi-mcp"
+run = "go build -trimpath -o dist/unifi-mcp ."
+
+[tasks.test]
+description = "Run all tests with the race detector"
+run = "go test -race ./..."
+
+[tasks.lint]
+description = "Check formatting and run go vet"
+run = [
+  'test -z "$(gofmt -l .)" || { echo "Needs gofmt:"; gofmt -l .; exit 1; }',
+  "go vet ./...",
+]
+
+[tasks.install]
+description = "Install unifi-mcp to ~/go/bin"
+env = { GOBIN = "{{env.HOME}}/go/bin" }      # mise points GOBIN at its own Go install by default
+depends = ["lint", "test"]
+run = [
+  "go install -trimpath .",
+  "echo 'Installed. macOS treats a new build as a new app: run `unifi-mcp keychain check` and click Always Allow.'",
+]
+
+[tasks.specs]
+description = "Replace the embedded API specs: mise run specs <network-version> <protect-version>"
+usage = """
+arg "<network>" help="UniFi Network version, e.g. 11.1.61"
+arg "<protect>" help="UniFi Protect version, e.g. 7.4.114"
+"""
+run = """
+set -eu
+dir=internal/server/specs
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL -o "$tmp/network-${usage_network}.json" "https://apidoc-cdn.ui.com/network/v${usage_network}/integration.json"
+curl -fsSL -o "$tmp/protect-${usage_protect}.json" "https://apidoc-cdn.ui.com/protect/v${usage_protect}/integration.json"
+rm -f "$dir"/network-*.json "$dir"/protect-*.json
+mv "$tmp"/*.json "$dir"/
+echo "Updated $dir. Run mise run test: the catalog test lists new or removed operations."
+"""
+
+[tasks.clean]
+description = "Remove build output"
+run = "rm -rf dist"
